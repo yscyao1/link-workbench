@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="在浏览器本地清理链接追踪参数、构建 UTM 活动链接、批量检查网址。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Link Workbench · 链接工作台</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="core.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="masthead"><div class="shell nav"><a class="brand" href="#top"><span class="logo" aria-hidden="true">↗</span> Link Workbench</a><span class="badge">离线可用 · 本地处理</span></div></header>
+<main id="top" class="shell">
+<section class="hero"><p class="kicker">URL UTILITY / 链接工具箱</p><h1>认真对待每一个链接。</h1><p>一站式清理追踪参数、创建 UTM 链接和批量检查。<br>不发送数据、不自动访问网址，也无需账户。</p></section>
+<nav class="tabs" aria-label="选择工具"><a href="#clean">01　清理链接</a><a href="#utm">02　UTM 生成</a><a href="#batch">03　批量检查</a></nav>
+<section id="clean" class="panel">
+<div class="section-title"><span class="number">01</span><div><h2>链接清理</h2><p>只移除明确列出的追踪参数，其余字段、顺序和片段保持不变。</p></div></div>
+<form id="clean-form" novalidate>
+<label for="clean-input">原始 HTTP(S) 链接</label>
+<textarea id="clean-input" rows="3" spellcheck="false" maxlength="15000" placeholder="https://example.com/article?ref=home&utm_source=newsletter#intro"></textarea>
+<div class="checks"><label><input id="clean-utm" type="checkbox" checked> 移除 UTM 参数</label><label><input id="clean-click" type="checkbox" checked> 移除已知广告 / 点击追踪 ID</label></div>
+<div class="actions"><button type="submit">清理并预览</button><button type="button" class="secondary" id="clean-example">试用示例</button></div>
+</form>
+<div id="clean-status" class="status" role="status" aria-live="polite"></div>
+<div class="result"><label for="clean-output">清理结果</label><textarea id="clean-output" rows="3" readonly spellcheck="false"></textarea><div class="actions"><button type="button" class="secondary" data-copy="clean-output">复制结果</button><button type="button" class="secondary" data-save="clean-output">下载 TXT</button></div><h3>追踪参数差异 <span id="removed-count" class="count">0</span></h3><ul id="removed-list" class="diff"></ul></div>
+<details><summary>支持移除哪些参数？</summary><p id="supported-keys"></p><p>检测到疑似签名、密钥或认证参数时，工具不会修改该链接。此检测无法覆盖所有签名方式，网盘下载、支付、登录及临时授权链接请始终保持原样。</p></details>
+</section>
+<section id="utm" class="panel">
+<div class="section-title"><span class="number">02</span><div><h2>UTM 活动链接</h2><p>生成用于分析营销来源的 URL。三个核心参数必填，填写即预览。</p></div></div>
+<form id="utm-form" novalidate>
+<label for="utm-url">目标链接</label><textarea id="utm-url" rows="2" spellcheck="false" maxlength="15000" placeholder="https://example.com/article?lang=zh#intro"></textarea>
+<div class="fields"><label>来源（utm_source）<input id="utm-source" maxlength="500" placeholder="newsletter"></label><label>媒介（utm_medium）<input id="utm-medium" maxlength="500" placeholder="email"></label><label>活动（utm_campaign）<input id="utm-campaign" maxlength="500" placeholder="winter_launch"></label><label>关键词（utm_term，可选）<input id="utm-term" maxlength="500" placeholder="product"></label><label>内容（utm_content，可选）<input id="utm-content" maxlength="500" placeholder="hero_banner"></label><label>活动 ID（utm_id，可选）<input id="utm-id" maxlength="500" placeholder="2026_01"></label></div>
+<div class="actions"><button type="button" class="secondary" id="utm-example">试用示例</button><button type="submit">生成链接</button></div>
+</form>
+<div id="utm-status" class="status" role="status" aria-live="polite"></div>
+<div class="result"><label for="utm-output">实时预览</label><textarea id="utm-output" rows="3" readonly spellcheck="false"></textarea><div class="actions"><button type="button" class="secondary" data-copy="utm-output">复制链接</button><button type="button" class="secondary" data-save="utm-output">下载 TXT</button></div></div>
+</section>
+<section id="batch" class="panel">
+<div class="section-title"><span class="number">03</span><div><h2>批量验证与清理</h2><p>一次检查最多 200 个网址，每行一个。只验证格式，不测试网站连通性。</p></div></div>
+<form id="batch-form" novalidate><label for="batch-input">链接清单</label><textarea id="batch-input" rows="6" maxlength="500000" spellcheck="false" placeholder="每行一个完整网址"></textarea>
+<div class="checks"><label><input id="batch-utm" type="checkbox" checked> 移除 UTM</label><label><input id="batch-click" type="checkbox" checked> 移除已知点击 ID</label></div>
+<div class="actions"><button type="submit">检查列表</button><button type="button" class="secondary" id="batch-example">试用示例</button></div></form>
+<div id="batch-status" class="status" role="status" aria-live="polite"></div>
+<div class="metrics" id="batch-metrics"><div>有效 <strong id="valid-count">0</strong></div><div>已清理 <strong id="cleaned-count">0</strong></div><div>受保护 <strong id="protected-count">0</strong></div><div>无效 <strong id="invalid-count">0</strong></div></div>
+<div class="table-wrap"><table><thead><tr><th>行</th><th>状态</th><th>结果</th></tr></thead><tbody id="batch-rows"></tbody></table></div>
+<div class="result"><label for="batch-output">有效链接输出（包含保持原样的受保护链接）</label><textarea id="batch-output" rows="4" readonly spellcheck="false"></textarea><div class="actions"><button type="button" class="secondary" data-copy="batch-output">复制有效链接</button><button type="button" class="secondary" data-save="batch-output">下载 TXT</button><button type="button" class="secondary" id="batch-json">下载 JSON 报告</button></div></div>
+</section>
+<p class="notice">提示：所有处理均发生在本机浏览器内存中。工具不会访问、验证或预览目标网站；不会将网址保存到本地存储。链接可能包含敏感信息，复制与下载之前请确认。</p>
+<p id="global-status" class="toast" role="status" aria-live="polite" hidden></p>
+</main>
+<footer class="shell">Link Workbench · MIT License · 无第三方脚本、无远程 API</footer>
+</body>
+</html>
